@@ -76,3 +76,19 @@ jobs:
             ${{ env.IMAGE }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy on Coolify
+    runs-on: ubuntu-latest
+    needs: image
+    if: vars.AUTO_DEPLOY == 'true'
+    steps:
+      - name: Trigger Coolify deployment
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_APP_UUID: ac0j23hhipsuuqgxysu1touz
+        run: |
+          curl -fsS --retry 3 -X POST "$COOLIFY_URL/api/v1/deploy" \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"uuid\":\"$COOLIFY_APP_UUID\",\"force\":false}"
